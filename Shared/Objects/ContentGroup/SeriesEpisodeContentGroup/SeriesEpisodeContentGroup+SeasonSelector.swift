@@ -22,8 +22,6 @@ extension SeriesEpisodeContentGroup {
 
         @FocusState
         private var focusedSeason: PagingLibraryViewModel<EpisodeLibrary>.ID?
-        @FocusState
-        private var isPickerFocused: Bool
 
         private var selectedSeason: PagingLibraryViewModel<EpisodeLibrary>? {
             seasons.first { $0.id == selection }
@@ -49,7 +47,6 @@ extension SeriesEpisodeContentGroup {
                             Button(season.library.parent.displayTitle) {
                                 selection = season.id
                             }
-                            .buttonStyle(SeasonButtonStyle(isPickerFocused: isPickerFocused))
                             .isSelected(isSelected)
                             .focused($focusedSeason, equals: season.id)
                             .accessibilityAddTraits(isSelected ? .isSelected : [])
@@ -57,10 +54,14 @@ extension SeriesEpisodeContentGroup {
                     }
                     .edgePadding(.horizontal)
                 }
+                .buttonStyle(
+                    VideoPlayer.UIVideoPlayerContainerViewController
+                        .SupplementContainerView
+                        .SupplementTitleButtonStyle()
+                )
                 .scrollIndicators(.hidden)
                 .scrollClipDisabled()
                 .focusSection()
-                .focused($isPickerFocused)
                 .defaultFocus(
                     $focusedSeason,
                     preferredSelection,
@@ -90,36 +91,6 @@ extension SeriesEpisodeContentGroup {
             else { return }
 
             selection = seasonID
-        }
-
-        private struct SeasonButtonStyle: ButtonStyle {
-
-            @Environment(\.isFocused)
-            private var isFocused
-            @Environment(\.isSelected)
-            private var isSelected
-
-            let isPickerFocused: Bool
-
-            private var isHighlighted: Bool {
-                isFocused || (!isPickerFocused && isSelected)
-            }
-
-            private var glass: BackportGlass {
-                isHighlighted ? .regular.selection(
-                    tint: .white,
-                    foregroundColor: .black
-                ) : .identity
-            }
-
-            func makeBody(configuration: Configuration) -> some View {
-                configuration.label
-                    .font(.callout)
-                    .fontWeight(.semibold)
-                    .padding(CapsuleLabelStyle.defaultInsets)
-                    .backport
-                    .glassEffect(glass, in: .capsule)
-            }
         }
 
         var iOSView: some View {
